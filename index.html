@@ -2999,7 +2999,12 @@ body.light .pwax{background:rgba(30,50,130,.07);color:#56608A}
 .pwaoff.on{transform:translate(-50%,0)}
 .pwaoff s{width:8px;height:8px;border-radius:50%;background:#FBB27A;flex:none}
 /* в установленном приложении учитываем вырез экрана сверху */
-html.pwa-app body{padding-top:env(safe-area-inset-top,0px)}
+/* вырез экрана сверху (iPhone, приложение на весь экран): панель кнопок и меню — ниже строки состояния */
+#nbar{top:env(safe-area-inset-top,0px)!important}
+.wrap{margin-top:env(safe-area-inset-top,0px)}
+@media (max-width:1060px){aside#side,body.sd-rail aside#side{top:calc(10px + env(safe-area-inset-top,0px))!important}}
+html.pwa-app body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0a1634;z-index:29;pointer-events:none}
+html.pwa-app body.light::before{background:#F5F8FF}
 /* мобильное меню открыто — поднимаем его над верхней панелью кнопок */
 body.menu-open .wrap{z-index:40!important}
 @media (max-width:440px){.pwabar{flex-wrap:wrap;row-gap:10px}.pwatx{flex:1 1 calc(100% - 110px)}.pwago{order:3;flex:1 1 100%;padding:12px 14px}}

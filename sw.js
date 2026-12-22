@@ -1,5 +1,5 @@
 /* BIG JANA JYL — service worker: офлайн-режим и кэш последних данных таблицы */
-var VER='bjj-v1';
+var VER='bjj-v2';
 var SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon-32.png'];
 
 self.addEventListener('install',function(e){
