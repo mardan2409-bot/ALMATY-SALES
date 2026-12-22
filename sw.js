@@ -1,6 +1,6 @@
 /* BIG JANA JYL — service worker: офлайн-режим и кэш последних данных таблицы */
-var VER='bjj-v2';
-var SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon-32.png'];
+var VER='bjj-v3';
+var SHELL=['./','./index.html','./manifest-ny.webmanifest','./icon-192-ny.png','./icon-512-ny.png','./apple-touch-icon-ny.png','./favicon-32-ny.png'];
 
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(VER).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
