@@ -1,5 +1,5 @@
 /* BIG JANA JYL — service worker: офлайн-режим и кэш последних данных таблицы */
-var VER='bjj-v3';
+var VER='bjj-v4';
 var SHELL=['./','./index.html','./manifest-ny.webmanifest','./icon-192-ny.png','./icon-512-ny.png','./apple-touch-icon-ny.png','./favicon-32-ny.png'];
 
 self.addEventListener('install',function(e){
@@ -50,4 +50,36 @@ self.addEventListener('fetch',function(e){
       });
     }));
   }
+});
+
+/* ===== уведомления ===== */
+var PUSHBOX='push-box'; /* имя не на «bjj-», чтобы не стиралось при обновлении версии */
+function boxGet(k){ return caches.open(PUSHBOX).then(function(c){ return c.match('./__push/'+k); }).then(function(r){ return r?r.json():null; }).catch(function(){ return null; }); }
+function boxPut(k,v){ return caches.open(PUSHBOX).then(function(c){ return c.put('./__push/'+k,new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json'}})); }).catch(function(){}); }
+
+self.addEventListener('push',function(e){
+  var msg=null; try{ msg=e.data?e.data.json():null; }catch(_){}
+  var ready=msg?Promise.resolve(msg):boxGet('api').then(function(a){ return a&&a.url?fetch(a.url+'?a=last').then(function(r){ return r.json(); }):null; }).catch(function(){ return null; });
+  e.waitUntil(ready.then(function(m){
+    m=m&&(m.t||m.b)?m:{t:'BIG JANA JYL',b:'Есть новое сообщение. Откройте приложение.',id:''};
+    return boxPut('msg',m).then(function(){
+      return self.registration.showNotification(m.t||'BIG JANA JYL',{body:m.b||'',icon:'./icon-192-ny.png',badge:'./badge-96.png',tag:'bjj-'+(m.id||Date.now()),lang:'ru',data:m});
+    });
+  }));
+});
+self.addEventListener('notificationclick',function(e){
+  e.notification.close(); var m=e.notification.data||{};
+  e.waitUntil(boxPut('msg',m).then(function(){ return self.clients.matchAll({type:'window',includeUncontrolled:true}); }).then(function(list){
+    var c=list.filter(function(x){ return x.url.indexOf(self.registration.scope)===0; })[0];
+    if(c){ c.postMessage({push:m}); return c.focus(); }
+    return self.clients.openWindow('./?msg=1');
+  }));
+});
+/* телефон сменил адрес подписки — сообщаем новый */
+self.addEventListener('pushsubscriptionchange',function(e){
+  e.waitUntil(boxGet('api').then(function(a){ if(!a||!a.url||!a.key) return;
+    var old=e.oldSubscription?e.oldSubscription.endpoint:'';
+    return (e.newSubscription?Promise.resolve(e.newSubscription):self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:a.key})).then(function(s){
+      var j=s.toJSON(); return fetch(a.url,{method:'POST',body:JSON.stringify({a:'sub',endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,old:old})}); });
+  }));
 });

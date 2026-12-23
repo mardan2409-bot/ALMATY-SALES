@@ -3009,6 +3009,33 @@ html.pwa-app body.light::before{background:#F5F8FF}
 body.menu-open .wrap{z-index:40!important}
 @media (max-width:440px){.pwabar{flex-wrap:wrap;row-gap:10px}.pwatx{flex:1 1 calc(100% - 110px)}.pwago{order:3;flex:1 1 100%;padding:12px 14px}}
 
+/* ── уведомления: строка в меню и окно сообщения ───────────── */
+.sdpush{flex:none;display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:9px 10px;border-radius:12px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:12.5px;font-weight:700;text-align:left}
+.sdpush .i{flex:none;display:flex;color:#5B9CFF}.sdpush .i svg{width:18px;height:18px}
+.sdpush .t{flex:1;min-width:0}
+.sdpush .s{flex:none;width:36px;height:21px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:background .2s}
+.sdpush .s i{position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sdpush.on .s{background:#2F7DF0}.sdpush.on .s i{transform:translateX(15px)}
+.sdpush.busy{opacity:.6;pointer-events:none}
+.sdpush:focus-visible{outline:2px solid #5B9CFF;outline-offset:2px}
+body.light .sdpush{background:rgba(30,50,130,.05);border-color:rgba(30,50,130,.12);color:#121A33}
+body.light .sdpush .i{color:#0940D8}body.light .sdpush .s{background:rgba(30,50,130,.25)}body.light .sdpush.on .s{background:#0940D8}
+@media (min-width:1061px){body.sd-rail .sdpush{justify-content:center;padding:9px 0}body.sd-rail .sdpush .t,body.sd-rail .sdpush .s{display:none}}
+.pushmsg::backdrop{background:none}
+.pushmsg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:20px!important;background:rgba(4,9,30,.62)!important;border-radius:0!important;box-shadow:none!important}
+.pmcard{box-sizing:border-box;width:100%;max-width:420px;max-height:80vh;overflow:auto;padding:22px;border-radius:24px;background:#13224F;color:#fff;
+  border:1px solid rgba(150,180,255,.28);box-shadow:0 24px 60px rgba(3,8,35,.6);font-family:inherit}
+.pmic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#2F6FE8,#3CC8F0)}
+.pmic svg{width:24px;height:24px}
+.pmcard h3{margin:14px 0 8px;font-size:19px;line-height:1.3;font-weight:800;color:inherit;overflow-wrap:anywhere}
+.pmcard p{margin:0;font-size:15px;line-height:1.5;color:#D5DEFA;white-space:pre-wrap;overflow-wrap:anywhere}
+.pmbtn{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.pmbtn button{border:none;border-radius:13px;padding:13px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.12);color:#fff}
+.pmbtn .pmgo{background:linear-gradient(135deg,#2F6FE8,#3C8BF0)}.pmbtn [hidden]{display:none}
+body.light .pmcard{background:#fff;color:#121A33;border-color:rgba(40,70,180,.16)}body.light .pmcard p{color:#3D476F}
+body.light .pmbtn .pmok{background:rgba(30,50,130,.08);color:#121A33}
+
 
 /* нормализация обводки мелких иконок под SF Symbols */
 .xbtn svg,.datebtn svg,#burger svg,#reload svg,.dli,.serc svg,
@@ -5665,6 +5692,120 @@ window.addEventListener('pagehide',function(){ if(pauseTimer) clearTimeout(pause
   }
   window.addEventListener('online',net); window.addEventListener('offline',net);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',net); else net();
+})();
+
+;
+/* ===== Уведомления на телефон. Адрес скрипта берётся из листа «Настройки», строка «Ссылка уведомлений» ===== */
+(function(){
+  if(window.__bjjPush) return; window.__bjjPush=1;
+  if(!/^https?:$/.test(location.protocol)) return;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  var HIDE='bjj_push_hide', SENT='bjj_push_sent', OFF='bjj_push_off';
+  var BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.6 8 2.6 8H3.4S6 15 6 8.5"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg>';
+  var api='', key='', on=false, busy=false, row=null, bar=null;
+
+  function get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+  function put(k,v){ try{ v?localStorage.setItem(k,v):localStorage.removeItem(k); }catch(e){} }
+  function say(s){ if(typeof window.toast==='function') window.toast(s,5000); }
+  function box(k,v){ if(!window.caches) return Promise.resolve(null); return caches.open('push-box').then(function(c){ var u='./__push/'+k;
+    if(v===undefined) return c.match(u).then(function(r){ return r?r.json():null; });
+    if(v===null) return c.delete(u);
+    return c.put(u,new Response(JSON.stringify(v),{headers:{'Content-Type':'application/json'}})); }).catch(function(){ return null; }); }
+  function post(d){ return fetch(api,{method:'POST',body:JSON.stringify(d)}).then(function(r){ return r.json(); }).then(function(r){ if(!r.ok) throw new Error(r.error||'server'); return r; }); }
+  function bytes(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),function(c){ return c.charCodeAt(0); }); }
+  function loadKey(){ return key?Promise.resolve(key):fetch(api+'?a=key').then(function(r){ return r.json(); }).then(function(r){ if(!r.key) throw new Error('key'); key=r.key; box('api',{url:api,key:key}); return key; }); }
+
+  function subscribe(){
+    return Promise.all([navigator.serviceWorker.ready,loadKey()]).then(function(x){
+      var pm=x[0].pushManager, k=bytes(x[1]);
+      return pm.getSubscription().then(function(s){
+        var cur=s&&s.options&&s.options.applicationServerKey, same=!cur||String(new Uint8Array(cur))===String(k);
+        if(s&&same) return s;
+        return (s?s.unsubscribe():Promise.resolve()).then(function(){ return pm.subscribe({userVisibleOnly:true,applicationServerKey:k}); });
+      });
+    }).then(function(s){ var j=s.toJSON(), mark=api+'|'+j.endpoint, was=get(SENT).split('||');
+      /* адрес тот же и отправлен меньше недели назад — повторно не шлём */
+      if(was[0]===mark&&Date.now()-(+was[1]||0)<7*864e5) return;
+      var old=was[0]&&was[0].indexOf(api+'|')===0&&was[0]!==mark?was[0].slice(api.length+1):'';
+      return post({a:'sub',endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,old:old}).then(function(){ put(SENT,mark+'||'+Date.now()); });
+    });
+  }
+  function enable(){
+    if(busy) return;
+    if(!can){ say(isIOS&&!standalone?'Сначала добавьте приложение на экран «Домой» и откройте его оттуда':'Этот браузер не поддерживает уведомления'); return; }
+    if(Notification.permission==='denied'){ say('Уведомления запрещены. Разрешите их для BIG JANA JYL в настройках телефона'); return; }
+    busy=true; paint();
+    Promise.resolve(Notification.requestPermission()).then(function(p){
+      if(p!=='granted'){ closeBar(true); return; }
+      return subscribe().then(function(){ on=true; put(OFF,''); closeBar(); say('Уведомления включены'); });
+    }).catch(function(){ say('Не получилось включить уведомления. Проверьте интернет и попробуйте ещё раз'); })
+      .then(function(){ busy=false; paint(); });
+  }
+  function disable(){
+    if(busy) return; busy=true; paint();
+    navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription(); }).then(function(s){
+      if(!s) return; var ep=s.endpoint; return s.unsubscribe().then(function(){ return post({a:'unsub',endpoint:ep}).catch(function(){}); });
+    }).then(function(){ on=false; put(OFF,'1'); put(SENT,''); say('Уведомления выключены'); })
+      .catch(function(){ say('Не получилось выключить. Попробуйте ещё раз'); }).then(function(){ busy=false; paint(); });
+  }
+
+  /* строка-переключатель внизу меню */
+  function paint(){
+    if(!row){ var foot=document.querySelector('.sdfoot'); if(!foot) return;
+      row=document.createElement('button'); row.type='button'; row.className='sdpush'; row.setAttribute('role','switch');
+      row.innerHTML='<span class="i">'+BELL+'</span><span class="t">Уведомления</span><span class="s"><i></i></span>';
+      row.onclick=function(){ on?disable():enable(); }; foot.parentNode.insertBefore(row,foot); }
+    row.classList.toggle('on',on); row.classList.toggle('busy',busy);
+    row.setAttribute('aria-checked',on?'true':'false'); row.title=on?'Уведомления включены':'Включить уведомления'; row.setAttribute('aria-label','Уведомления');
+  }
+  function openBar(){
+    /* стартовое окно или другое окно открыто — ждём, пока его закроют */
+    if(document.querySelector('dialog[open]')||document.querySelector('.pwabar')){ setTimeout(openBar,1500); return; }
+    if(bar||on||Date.now()-(+get(HIDE)||0)<7*864e5) return;
+    bar=document.createElement('div'); bar.className='pwabar'; bar.setAttribute('role','dialog'); bar.setAttribute('aria-label','Уведомления');
+    bar.innerHTML='<div class="pwaic">'+BELL+'</div><div class="pwatx"><b>Включите уведомления</b><span>Узнавайте о новых акциях и условиях сразу, даже когда приложение закрыто</span></div>'+
+      '<button type="button" class="pwago">Включить</button><button type="button" class="pwax" aria-label="Закрыть">×</button>';
+    document.body.appendChild(bar); var b=bar; requestAnimationFrame(function(){ b.classList.add('on'); });
+    bar.querySelector('.pwago').onclick=enable; bar.querySelector('.pwax').onclick=function(){ closeBar(true); };
+  }
+  function closeBar(hide){ if(hide) put(HIDE,String(Date.now())); if(!bar) return; var b=bar; bar=null; b.classList.remove('on'); setTimeout(function(){ b.remove(); },300); }
+
+  /* полный текст сообщения после нажатия на уведомление */
+  function pageKey(name){ var n=String(name||'').trim().toLowerCase(); if(!n) return '';
+    var m=(window.MENU||[]).filter(function(x){ return String(x.label).trim().toLowerCase()===n||String(x.title).trim().toLowerCase()===n; })[0]; return m?m.key:''; }
+  function showMsg(m){
+    if(!m||!(m.t||m.b)) return; box('msg',null);
+    var old=document.querySelector('.pushmsg'); if(old) old.remove();
+    var w=document.createElement('dialog'); w.className='pushmsg'; w.setAttribute('aria-label','Сообщение');
+    w.innerHTML='<div class="pmcard"><div class="pmic">'+BELL+'</div><h3></h3><p></p><div class="pmbtn"><button type="button" class="pmgo" hidden></button><button type="button" class="pmok">Понятно</button></div></div>';
+    w.querySelector('h3').textContent=m.t||'BIG JANA JYL'; var p=w.querySelector('p'); p.textContent=m.b||''; p.hidden=!m.b;
+    var close=function(){ clearInterval(tm); w.remove(); };
+    var go=w.querySelector('.pmgo'), n=0, find=function(){ var k=pageKey(m.p); if(k){ clearInterval(tm); go.hidden=false; go.textContent='Открыть «'+m.p+'»'; } else if(++n>40||!m.p) clearInterval(tm); };
+    var tm=setInterval(find,500); find();
+    go.onclick=function(){ var k=pageKey(m.p); close(); if(k) location.hash=k; };
+    w.querySelector('.pmok').onclick=close; w.onclick=function(e){ if(e.target===w) close(); }; w.addEventListener('cancel',function(e){ e.preventDefault(); close(); });
+    document.body.appendChild(w); if(w.showModal) w.showModal(); else w.setAttribute('open',''); w.querySelector('.pmok').focus();
+  }
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.push) showMsg(e.data.push); });
+  if(/[?&]msg=1/.test(location.search)){ box('msg').then(showMsg); try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){} }
+
+  /* ждём, пока загрузятся настройки из таблицы; без адреса скрипта ничего не показываем */
+  var tries=0, wait=setInterval(function(){
+    var u=''; try{ u=String(window.cfg?window.cfg('Ссылка уведомлений',''):'').trim(); }catch(e){}
+    if(/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)&&document.querySelector('.sdfoot')){ clearInterval(wait); api=u; start(); }
+    else if(++tries>120) clearInterval(wait);
+  },1000);
+  function start(){
+    if(!can){ if(isIOS) paint(); return; }
+    loadKey().catch(function(){});
+    if(Notification.permission==='granted'&&!get(OFF)){ subscribe().then(function(){ on=true; paint(); }).catch(function(){
+        return navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription(); }).then(function(s){ on=!!s&&!!get(SENT); paint(); }).catch(function(){}); }); }
+    else if(Notification.permission==='default') setTimeout(openBar,4000);
+    paint();
+  }
 })();
 
 </script>
