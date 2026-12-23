@@ -5705,6 +5705,8 @@ window.addEventListener('pagehide',function(){ if(pauseTimer) clearTimeout(pause
   var can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
   var HIDE='bjj_push_hide', SENT='bjj_push_sent', OFF='bjj_push_off';
   var BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.6 8 2.6 8H3.4S6 15 6 8.5"/><path d="M10.2 20a2 2 0 0 0 3.6 0"/></svg>';
+  var HELP=isIOS?(standalone?'Обновите iPhone: нужна iOS 16.4 или новее':'Откройте эту страницу в Safari, нажмите «Поделиться» → «На экран „Домой“». Затем откройте BIG JANA JYL с экрана «Домой» и включите уведомления')
+    :'Откройте эту ссылку в браузере Chrome: здесь уведомления не поддерживаются';
   var api='', key='', on=false, busy=false, row=null, bar=null;
 
   function get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
@@ -5735,7 +5737,7 @@ window.addEventListener('pagehide',function(){ if(pauseTimer) clearTimeout(pause
   }
   function enable(){
     if(busy) return;
-    if(!can){ say(isIOS&&!standalone?'Сначала добавьте приложение на экран «Домой» и откройте его оттуда':'Этот браузер не поддерживает уведомления'); return; }
+    if(!can){ say(HELP); return; }
     if(Notification.permission==='denied'){ say('Уведомления запрещены. Разрешите их для BIG JANA JYL в настройках телефона'); return; }
     busy=true; paint();
     Promise.resolve(Notification.requestPermission()).then(function(p){
@@ -5766,10 +5768,10 @@ window.addEventListener('pagehide',function(){ if(pauseTimer) clearTimeout(pause
     if(document.querySelector('dialog[open]')||document.querySelector('.pwabar')){ setTimeout(openBar,1500); return; }
     if(bar||on||Date.now()-(+get(HIDE)||0)<7*864e5) return;
     bar=document.createElement('div'); bar.className='pwabar'; bar.setAttribute('role','dialog'); bar.setAttribute('aria-label','Уведомления');
-    bar.innerHTML='<div class="pwaic">'+BELL+'</div><div class="pwatx"><b>Включите уведомления</b><span>Узнавайте о новых акциях и условиях сразу, даже когда приложение закрыто</span></div>'+
-      '<button type="button" class="pwago">Включить</button><button type="button" class="pwax" aria-label="Закрыть">×</button>';
+    bar.innerHTML='<div class="pwaic">'+BELL+'</div><div class="pwatx"><b>'+(can?'Включите уведомления':'Как включить уведомления')+'</b><span>'+(can?'Узнавайте о новых акциях и условиях сразу, даже когда приложение закрыто':HELP)+'</span></div>'+
+      (can?'<button type="button" class="pwago">Включить</button>':'')+'<button type="button" class="pwax" aria-label="Закрыть">×</button>';
     document.body.appendChild(bar); var b=bar; requestAnimationFrame(function(){ b.classList.add('on'); });
-    bar.querySelector('.pwago').onclick=enable; bar.querySelector('.pwax').onclick=function(){ closeBar(true); };
+    if(can) bar.querySelector('.pwago').onclick=enable; bar.querySelector('.pwax').onclick=function(){ closeBar(true); };
   }
   function closeBar(hide){ if(hide) put(HIDE,String(Date.now())); if(!bar) return; var b=bar; bar=null; b.classList.remove('on'); setTimeout(function(){ b.remove(); },300); }
 
@@ -5799,7 +5801,7 @@ window.addEventListener('pagehide',function(){ if(pauseTimer) clearTimeout(pause
     else if(++tries>120) clearInterval(wait);
   },1000);
   function start(){
-    if(!can){ if(isIOS) paint(); return; }
+    if(!can){ paint(); setTimeout(openBar,4000); return; }
     loadKey().catch(function(){});
     if(Notification.permission==='granted'&&!get(OFF)){ subscribe().then(function(){ on=true; paint(); }).catch(function(){
         return navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription(); }).then(function(s){ on=!!s&&!!get(SENT); paint(); }).catch(function(){}); }); }

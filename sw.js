@@ -1,5 +1,5 @@
 /* BIG JANA JYL — service worker: офлайн-режим и кэш последних данных таблицы */
-var VER='bjj-v4';
+var VER='bjj-v5';
 var SHELL=['./','./index.html','./manifest-ny.webmanifest','./icon-192-ny.png','./icon-512-ny.png','./apple-touch-icon-ny.png','./favicon-32-ny.png'];
 
 self.addEventListener('install',function(e){
@@ -35,7 +35,7 @@ self.addEventListener('fetch',function(e){
   var url=new URL(req.url);
 
   /* страница: всегда пробуем свежую версию, без сети — сохранённую */
-  if(req.mode==='navigate'){ e.respondWith(networkFirst(req,'./index.html',6000)); return; }
+  if(req.mode==='navigate'){ e.respondWith(networkFirst(new Request(req.url,{cache:'no-cache',credentials:'same-origin'}),'./index.html',6000)); return; }
 
   /* данные Google Таблицы (CSV): свежие из сети, без сети — последние сохранённые */
   if(url.hostname==='docs.google.com'&&url.pathname.indexOf('/gviz/')>-1&&url.searchParams.get('tqx')==='out:csv'){
