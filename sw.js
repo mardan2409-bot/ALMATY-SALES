@@ -1,5 +1,5 @@
 /* BIG JANA JYL — service worker: офлайн-режим и кэш последних данных таблицы */
-var VER='bjj-v6';
+var VER='bjj-v7';
 var SHELL=['./','./index.html','./manifest-ny.webmanifest','./icon-192-ny.png','./icon-512-ny.png','./apple-touch-icon-ny.png','./favicon-32-ny.png'];
 
 self.addEventListener('install',function(e){
@@ -30,12 +30,18 @@ function networkFirst(req,key,timeoutMs){
   });
 }
 
+/* запуск: сразу показываем сохранённую страницу, свежую берём в фоне; если она изменилась — сообщаем странице */
+function instant(e,req){ return caches.open(VER).then(function(cache){ return cache.match('./index.html').then(function(hit){
+  var net=fetch(new Request(req.url,{cache:'no-cache',credentials:'same-origin'})).then(function(res){ if(!res||!res.ok) return res; var tag=function(r){ return r.headers.get('etag')||r.headers.get('last-modified')||''; }, nw=hit&&tag(hit)&&tag(res)&&tag(hit)!==tag(res);
+    return cache.put('./index.html',res.clone()).then(function(){ if(nw) return self.clients.matchAll({type:'window'}).then(function(l){ l.forEach(function(c){ c.postMessage({fresh:1}); }); }); }).then(function(){ return res; }); });
+  if(!hit) return net; e.waitUntil(net.catch(function(){})); return hit; }); }); }
+
 self.addEventListener('fetch',function(e){
   var req=e.request; if(req.method!=='GET') return;
   var url=new URL(req.url);
 
   /* страница: всегда пробуем свежую версию, без сети — сохранённую */
-  if(req.mode==='navigate'){ e.respondWith(networkFirst(new Request(req.url,{cache:'no-cache',credentials:'same-origin'}),'./index.html',6000)); return; }
+  if(req.mode==='navigate'){ if(req.cache==='default'||!req.cache){ e.respondWith(instant(e,req)); return; } e.respondWith(networkFirst(new Request(req.url,{cache:'no-cache',credentials:'same-origin'}),'./index.html',6000)); return; }
 
   /* данные Google Таблицы (CSV): свежие из сети, без сети — последние сохранённые */
   if(url.hostname==='docs.google.com'&&url.pathname.indexOf('/gviz/')>-1&&url.searchParams.get('tqx')==='out:csv'){
