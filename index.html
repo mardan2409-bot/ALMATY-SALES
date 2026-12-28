@@ -3461,6 +3461,10 @@ html:not(#x1):not(#x2):not(#x3) #main .ntc .nti svg:not(.pdfstage):not(.pdfstage
 /* иконки меню и крестик новостей: ровно по центру */
 html:not(#x1):not(#x2):not(#x3) #side .sdi:not(.pdfstage):not(.pdfstage *){display:grid !important;place-items:center !important;padding:0 !important;line-height:0 !important}html:not(#x1):not(#x2):not(#x3) #side .sdi svg:not(.pdfstage):not(.pdfstage *){display:block !important;margin:0 !important;vertical-align:0 !important;transform:none !important;position:static !important}
 html:not(#x1):not(#x2):not(#x3) #newsclose:not(.pdfstage):not(.pdfstage *){display:grid !important;place-items:center !important;padding:0 !important;line-height:0 !important}html:not(#x1):not(#x2):not(#x3) #newsclose svg:not(.pdfstage):not(.pdfstage *){display:block !important;margin:0 !important;vertical-align:0 !important;transform:none !important;position:static !important}
+/* статус ЖК в заголовке карточки на телефоне */
+html:not(#x1):not(#x2):not(#x3) #main .mcard .mt:not(.pdfstage):not(.pdfstage *){display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:6px 8px !important}
+html:not(#x1):not(#x2):not(#x3) #main .mcard .mt b:not(.pdfstage):not(.pdfstage *){min-width:0 !important}
+html:not(#x1):not(#x2):not(#x3) #main .mcard .mt .stb:not(.pdfstage):not(.pdfstage *){margin:0 !important;flex:none !important}
 
 .pdfstage{color:#E9EEFF;font-family:Montserrat,sans-serif}
 }
@@ -4062,13 +4066,25 @@ document.addEventListener('click',function(e){ var b=e.target.closest('.serc'); 
 
 
 /* ===== статусы ЖК (лист «Статусы ЖК») ===== */
-function stNorm(x){ return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'.,()\-–—_\s]/g,''); }
-var ST_CACHE=null, ST_SIG='';
-function stMap(){ var rows=DATA['Статусы ЖК']||[], sig=rows.length+'|'+(rows[0]?JSON.stringify(rows[rows.length-1]):''); if(ST_CACHE&&ST_SIG===sig) return ST_CACHE;
-  var m={}; rows.forEach(function(o){ var k=stNorm(o['ЖК']), v=t(o['Статус']); if(k&&v) m[k]=v; }); ST_CACHE=m; ST_SIG=sig; return m; }
+/* статусы: сначала лист «Статусы ЖК», чего там нет — «Ипотека ЖК» (Договор) и «Отбасы банк» (Основание). Русские и латинские А, В, С, Е, К… считаются одинаковыми */
+function stNorm(x){ return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'.,()\-–—_\s]/g,'').replace(/[авекмнорстух]/g,function(c){ return 'abekmhopctyx'['авекмнорстух'.indexOf(c)]; }); }
+var ST_CACHE=null, ST_SRC=[];
+function stMap(){ var a=DATA['Статусы ЖК'], b=DATA['Ипотека ЖК'], c=DATA['Отбасы банк: 50/50 и 30/70']; if(ST_CACHE&&ST_SRC[0]===a&&ST_SRC[1]===b&&ST_SRC[2]===c) return ST_CACHE;
+  var m={}, put=function(n,v){ n=stNorm(n); v=t(v); if(n&&v&&!m[n]) m[n]=v; }, bare=function(n){ return String(n||'').replace(/\s*\([^)]*\)\s*/g,' ').trim(); };
+  (a||[]).forEach(function(o){ var k=stNorm(o['ЖК']), v=t(o['Статус']); if(k&&v) m[k]=v; });
+  (b||[]).forEach(function(o){ var n=bare(o['ЖК']), p=t(o['Страница']); if(n&&/^(dream|arena) city$/i.test(p)&&!/^(dream|arena|jibek)/i.test(n)) n=p+' '+n; put(n,o['Договор']); });
+  (c||[]).forEach(function(o){ put(bare(o['Жилой комплекс']),o['Основание']); });
+  ST_CACHE=m; ST_SRC=[a,b,c]; return m; }
 function stOf(name,page){ var base=String(name||'').replace(/\s*\([^)]*\)\s*/g,' ').trim(); if(base&&base!==name){ var r0=stOf(base,page); if(r0) return r0; } var m=stMap(), n=stNorm(name); if(!n) return ''; if(m[n]) return m[n]; if(page){ var p=stNorm(page+' '+name); if(m[p]) return m[p]; }
-  for(var bv of ['dreamcity','arenacity','jibekjoly','armanqalajurek']){ if(m[bv+n]) return m[bv+n]; if(n.indexOf(bv)===0&&m[n.slice(bv.length)]) return m[n.slice(bv.length)]; } return ''; }
-function stBadge(name,page){ var v=stOf(name,page); if(!v) return ''; return ' <em class="stb'+(/аввэ/i.test(v)?' a':'')+'">'+esc(v)+'</em>'; }
+  for(var bv of ['dreamcity','arenacity','jibekjoly','armanqalajurek']){ if(m[bv+n]) return m[bv+n]; if(n.indexOf(bv)===0&&m[n.slice(bv.length)]) return m[n.slice(bv.length)]; }
+  var s=String(name), z=s.replace(/,?\s*включая\s+BIG\s*\+.*$/i,'').replace(/\s+BIG\s*\+\s*$/i,'').trim(); if(z&&z!==s) return stOf(z,page);
+  var q=Object.keys(m).filter(function(k){ return k.indexOf(n)===0&&/^\d+$/.test(k.slice(n.length)); }); return q.length>1&&q.every(function(k){ return m[k]===m[q[0]]; })?m[q[0]]:''; }
+/* «Balance A, B» → статус каждого дома; одинаковый показываем один раз, разный — с буквами */
+function stList(name,page){ var one=stOf(name,page); if(one) return [['',one]]; var s=String(name||'').replace(/\s*\([^)]*\)\s*/g,' ').trim(), w=s.split(/\s*,\s*/); if(w.length<2) return [];
+  var f=w[0].match(/^(.*?[\s–—-])([A-Za-zА-Яа-я](?:-?\d+)?|\d+(?:-\d+)?)$/); if(!f||!f[2]) return []; var out=[], miss=0;
+  [f[2]].concat(w.slice(1)).forEach(function(x){ if(!/^([A-Za-zА-Яа-я](\s*-?\s*\d+)?|\d+(\s*-\s*\d+)?)$/.test(x)){ miss++; return; } var v=stOf(f[1]+x,page); if(!v){ miss++; return; } var g=out.filter(function(o){ return o[1]===v; })[0]; if(!g) out.push([x,v]); else if(g[0].split(', ').indexOf(x)<0) g[0]+=', '+x; });
+  if(out.length===1&&!miss) out[0][0]=''; return out; }
+function stBadge(name,page){ return stList(name,page).map(function(g){ return ' <em class="stb'+(/аввэ/i.test(g[1])?' a':'')+'">'+(g[0]?esc(g[0])+' · ':'')+esc(g[1])+'</em>'; }).join(''); }
 function pcHi(html){ return html.replace(/([+\-−]\s?\d+(?:[.,]\d+)?\s?%)/g,'<b class="pc">$1</b>'); }
 
 
@@ -4304,7 +4320,7 @@ function viewTable(name){
   }
   h+='</tbody></table></div><div class="mcards">';
   var prev=[]; g.slice(1).forEach(function(r){ var res=r.map(function(v,i){ return v==='^'?(prev[i]||''):v; }); prev=res; if(!res.some(function(v){return v&&v!=='<';})) return;
-    h+='<div class="mcard kv">'+(res[0]?'<div class="mt"><b>'+cellHtml(res[0])+'</b></div>':'');
+    h+='<div class="mcard kv">'+(res[0]?'<div class="mt"><b>'+cellHtml(res[0])+'</b>'+(g[0].indexOf('Основание')>-1?'':stBadge(String(res[0]).split('\n')[0]))+'</div>':'');
     for(var i=1;i<W;i++){ var v=res[i]; if(!v||v==='<') continue; var hd=g[0][i], jj=i; while((hd==='<'||!hd)&&jj>0){ jj--; hd=g[0][jj]; } h+='<div><span>'+esc(hd).replace(/\n/g,' ')+'</span><p>'+cellHtml(v)+'</p></div>'; }
     h+='</div>'; });
   return h+'</div>';
