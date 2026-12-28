@@ -36,12 +36,6 @@ function instant(e,req){ return caches.open(VER).then(function(cache){ return ca
     return cache.put('./index.html',res.clone()).then(function(){ if(nw) return self.clients.matchAll({type:'window'}).then(function(l){ l.forEach(function(c){ c.postMessage({fresh:1}); }); }); }).then(function(){ return res; }); });
   if(!hit) return net; e.waitUntil(net.catch(function(){})); return hit; }); }); }
 
-/* запуск: сразу показываем сохранённую страницу, свежую берём в фоне; если она изменилась — сообщаем странице */
-function instant(e,req){ return caches.open(VER).then(function(cache){ return cache.match('./index.html').then(function(hit){
-  var net=fetch(new Request(req.url,{cache:'no-cache',credentials:'same-origin'})).then(function(res){ if(!res||!res.ok) return res; var tag=function(r){ return r.headers.get('etag')||r.headers.get('last-modified')||''; }, nw=hit&&tag(hit)&&tag(res)&&tag(hit)!==tag(res);
-    return cache.put('./index.html',res.clone()).then(function(){ if(nw) return self.clients.matchAll({type:'window'}).then(function(l){ l.forEach(function(c){ c.postMessage({fresh:1}); }); }); }).then(function(){ return res; }); });
-  if(!hit) return net; e.waitUntil(net.catch(function(){})); return hit; }); }); }
-
 self.addEventListener('fetch',function(e){
   var req=e.request; if(req.method!=='GET') return;
   var url=new URL(req.url);
