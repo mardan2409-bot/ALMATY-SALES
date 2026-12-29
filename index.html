@@ -6959,7 +6959,7 @@ var ZKC=(function(){
   if(typeof search==='function'){ var old=search; search=function(s){ old(s); try{ if(t(s).length<2) return; var box=document.getElementById('results'), l=shot(s); if(!box.querySelector('[data-go]')){ var la=lat(s); if(la) old(la); } if(!box.querySelector('[data-go]')&&l.length) box.innerHTML=''; if(!l.length) return;
       box.insertAdjacentHTML('afterbegin','<div class="rg">'+(/\d\s*%?$/.test(t(s))&&/^[-+−–]?\s*\d/.test(t(s))?'ЖК с таким условием':'Жилые комплексы')+'</div>'+resHtml(l.slice(0,6))+(l.length>6?'<button type="button" class="zcm" data-zcmore>Показать все '+l.length+'</button>':'')); box.classList.add('on'); box.scrollTop=0; }catch(e){} };
     document.getElementById('results').addEventListener('click',function(e){ var m=e.target.closest('[data-zcmore]'), r=e.target.closest('[data-zcopen]'); if(m){ e.stopPropagation(); m.insertAdjacentHTML('beforebegin',resHtml(shot(document.getElementById('q').value).slice(6))); m.remove(); return; } if(!r) return; e.stopPropagation(); cards(); document.getElementById('results').classList.remove('on'); open([ALL.by[r.dataset.zcopen]],document.getElementById('q')); });
-    document.getElementById('results').addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.zcres')){ e.preventDefault(); e.target.click(); } }); }
+    document.getElementById('results').addEventListener('keydown',function(e){ if(e.key===' '&&e.target.matches('.zcres')){ e.preventDefault(); e.target.click(); } }); }
 })();
 </script>
 </body></html>
