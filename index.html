@@ -3656,6 +3656,30 @@ html:not(#x1):not(#x2):not(#x3) body.light .otbt td.bc:not(.pdfstage):not(.pdfst
  html:not(#x1):not(#x2):not(#x3) .otbt td:not(.pdfstage):not(.pdfstage *){padding:9px 4px !important}html:not(#x1):not(#x2):not(#x3) .otbt td.c0:not(.pdfstage):not(.pdfstage *){padding-left:13px !important}html:not(#x1):not(#x2):not(#x3) .otbt td.c0:not(.pdfstage):not(.pdfstage *){font-size:15px !important;line-height:1.25 !important;font-weight:700 !important}html:not(#x1):not(#x2):not(#x3) .otbt td .otb-n:not(.pdfstage):not(.pdfstage *){display:block !important;margin:2px 0 0 !important;font-size:13px !important}html:not(#x1):not(#x2):not(#x3) .otb-o:not(.pdfstage):not(.pdfstage *){display:block !important;margin-top:6px !important;font-size:13px !important;font-style:normal !important;font-weight:550 !important;color:var(--lab2) !important}
  html:not(#x1):not(#x2):not(#x3) .otbt td.ctr:not(.pdfstage):not(.pdfstage *){font-size:18px !important}html:not(#x1):not(#x2):not(#x3) .otbt td.bc:not(.pdfstage):not(.pdfstage *){font-size:14px !important;line-height:1.2 !important}html:not(#x1):not(#x2):not(#x3) .otbt.n1 td.ctr:not(.pdfstage):not(.pdfstage *),html:not(#x1):not(#x2):not(#x3) .otbt.n2 td.ctr:not(.pdfstage):not(.pdfstage *){font-size:19px !important}html:not(#x1):not(#x2):not(#x3) .otbt.n1 td.bc:not(.pdfstage):not(.pdfstage *),html:not(#x1):not(#x2):not(#x3) .otbt.n2 td.bc:not(.pdfstage):not(.pdfstage *){font-size:15.5px !important}}
 
+/* ═════ кнопка обновления: круглая иконка, раскрывается при наведении ═════ */
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox:not(.pdfstage):not(.pdfstage *){display:flex !important;flex:none !important;width:auto !important;min-width:44px !important;max-width:none !important;height:44px !important;padding:0 !important;gap:0 !important;overflow:visible !important;border:0 !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox #stxt:not(.pdfstage):not(.pdfstage *){position:absolute !important;width:1px !important;height:1px !important;max-width:none !important;overflow:hidden !important;clip-path:inset(50%) !important;white-space:nowrap !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox #reload:not(.pdfstage):not(.pdfstage *){position:relative !important;width:auto !important;min-width:44px !important;height:44px !important;padding:0 !important;border:0 !important;border-radius:22px !important;display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:0 !important;background-color:transparent !important;box-shadow:none !important;cursor:pointer !important;color:var(--lab) !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox #reload:focus-visible:not(.pdfstage):not(.pdfstage *){outline:3px solid var(--acc) !important;outline-offset:2px !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox #reload:active:not(.pdfstage):not(.pdfstage *){transform:scale(1.06) !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .sbl:not(.pdfstage):not(.pdfstage *){display:block !important;max-width:0 !important;margin:0 !important;overflow:hidden !important;white-space:nowrap !important;font-size:14.5px !important;line-height:20px !important;font-weight:650 !important;letter-spacing:-.015em !important;color:var(--lab) !important;transition:max-width .28s cubic-bezier(.3,.8,.3,1),margin .28s cubic-bezier(.3,.8,.3,1) !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .sbi:not(.pdfstage):not(.pdfstage *){flex:none !important;width:44px !important;height:44px !important;display:grid !important;place-items:center !important;color:var(--lab) !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .sbi svg:not(.pdfstage):not(.pdfstage *){grid-area:1/1 !important;width:21px !important;height:21px !important;color:var(--lab) !important;stroke-width:1.75 !important;opacity:1 !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .sbi .sbk:not(.pdfstage):not(.pdfstage *){opacity:0 !important;color:var(--g) !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox.done .sbi svg:not(.pdfstage):not(.pdfstage *){opacity:0 !important}html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox.done .sbi .sbk:not(.pdfstage):not(.pdfstage *){opacity:1 !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox.busy .sbi svg:first-child:not(.pdfstage):not(.pdfstage *){animation:sbspin .85s linear infinite !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox:is(.show,.arch) .sbl:not(.pdfstage):not(.pdfstage *),html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox #reload:focus-visible .sbl:not(.pdfstage):not(.pdfstage *){max-width:210px !important;margin:0 -4px 0 17px !important}
+@media (hover:hover){html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox:hover .sbl:not(.pdfstage):not(.pdfstage *){max-width:210px !important;margin:0 -4px 0 17px !important}}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .dot:not(.pdfstage):not(.pdfstage *){position:absolute !important;right:1px !important;top:1px !important;z-index:4 !important;width:11px !important;height:11px !important;margin:0 !important;border-radius:50% !important;pointer-events:none !important;opacity:0 !important;box-shadow:0 0 0 2px #16306F !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .dot:is(.warn,.err):not(.pdfstage):not(.pdfstage *){opacity:1 !important;background-color:#FF9F45 !important}
+html:not(#x1):not(#x2):not(#x3) body.light #nbar .statusbox.statusbox .dot:not(.pdfstage):not(.pdfstage *){box-shadow:0 0 0 2px #fff !important}
+@keyframes sbspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .sbl:not(.pdfstage):not(.pdfstage *){transition:none !important}html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox.busy .sbi svg:first-child:not(.pdfstage):not(.pdfstage *){animation-duration:2.4s !important}}
+@media (max-width:760px){html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox:not(.pdfstage):not(.pdfstage *){display:none !important}}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .sbi svg *:not(.pdfstage):not(.pdfstage *){color:inherit !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox.busy .dot.dot:not(.pdfstage):not(.pdfstage *){opacity:0 !important}
+html:not(#x1):not(#x2):not(#x3) #nbar .statusbox.statusbox .dot.dot:not(.pdfstage):not(.pdfstage *){right:3px !important;top:3px !important}
+
 /* ═════ карточка ЖК ═════ */
 html:not(#x1):not(#x2):not(#x3) #main .zkl:not(.pdfstage):not(.pdfstage *){cursor:pointer !important;-webkit-tap-highlight-color:transparent !important}
 html:not(#x1):not(#x2):not(#x3) #main .zkl:focus-visible:not(.pdfstage):not(.pdfstage *){outline:3px solid var(--acc) !important;outline-offset:2px !important;border-radius:12px !important}
@@ -6736,6 +6760,23 @@ var GI=(function(){ var P={"crown": "<g opacity=\".5\"><rect x=\"4.5\" y=\"17.6\
   sm.addEventListener&&sm.addEventListener('change',function(){ if(document.querySelector('#main .otb')) draw(); });
   function look(){ var tw=document.querySelector('#main #tblwrap'); if(tw&&!tw.dataset.otb&&page()) draw(); }
   var main=document.getElementById('main'); if(main) new MutationObserver(look).observe(main,{childList:true}); look();
+})();
+
+/* кнопка обновления: значок, подпись раскрывается при наведении; сам статус по-прежнему ставит setStatus() */
+(function(){ var box=document.querySelector('.statusbox'), btn=document.getElementById('reload'), tx=document.getElementById('stxt'), dot=document.getElementById('dot'); if(!box||!btn||!tx||!dot) return;
+  var ic=btn.querySelector('svg'), i=document.createElement('span'), l=document.createElement('span'); i.className='sbi'; l.className='sbl'; i.setAttribute('aria-hidden','true'); l.setAttribute('aria-hidden','true');
+  i.innerHTML='<svg class="sbk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; i.insertBefore(ic,i.firstChild); btn.appendChild(l); btn.appendChild(i);
+  var hand=false, t0=0, tm=0, last='';
+  function lab(s,k){ var h=s.match(/(\d{1,2}:\d{2})/), d=s.match(/(\d{2}\.\d{2}\.\d{4})/);
+    if(k==='arch') return 'Архив на '+(d?d[1]:'дату'); if(/Архивная версия не открылась/.test(s)) return 'Архив не открылся'; if(/сохран[её]нной версии нет/.test(s)) return 'Нет архива на дату';
+    if(/недоступна/.test(s)) return 'Таблица недоступна'; if(/не найдены листы/.test(s)) return 'Не все листы открылись'; if(/не подключена/.test(s)) return 'Таблица не подключена'; return h?'Обновлено в '+h[1]:s||'Обновить'; }
+  function put(){ var s=tx.textContent.trim(), k=(dot.className.match(/warn|err|arch|ok/)||[''])[0], load=/^Загружа/.test(s);
+    if(load){ clearTimeout(tm); if(!box.classList.contains('busy')) t0=Date.now(); box.classList.remove('done'); box.classList.add('busy'); l.textContent='Обновляю'; btn.title='Загружаю данные из Google Таблицы'; box.classList.toggle('show',hand); return; }
+    var go=function(){ box.classList.remove('busy'); box.classList.toggle('arch',k==='arch'); l.textContent=lab(s,k); btn.title=(k==='ok'?'Обновить данные. ':'')+s+(k==='ok'?'':'. Нажмите, чтобы обновить'); btn.setAttribute('aria-label','Обновить данные. '+l.textContent);
+      if(hand){ hand=false; box.classList.add('show'); if(k==='ok') box.classList.add('done'); tm=setTimeout(function(){ box.classList.remove('show','done'); },2200); } };
+    var rest=box.classList.contains('busy')&&hand?700-(Date.now()-t0):0; clearTimeout(tm); if(rest>0) tm=setTimeout(go,rest); else go(); }
+  btn.addEventListener('click',function(){ hand=true; },true);
+  new MutationObserver(function(){ var c=dot.className+'|'+tx.textContent; if(c===last) return; last=c; put(); }).observe(box,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']}); put();
 })();
 
 /* ═════ оформление: иконки, стекло, переходы. Данные и логика не затрагиваются ═════ */
