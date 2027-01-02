@@ -1,4 +1,4 @@
-/* BIG JANA JYL — service worker: офлайн-режим и кэш последних данных таблицы */
+/* Предложения месяца · January — service worker: офлайн-режим и кэш последних данных таблицы */
 var VER='bjj-v7';
 var SHELL=['./','./index.html','./manifest-ny.webmanifest','./icon-192-ny.png','./icon-512-ny.png','./apple-touch-icon-ny.png','./favicon-32-ny.png'];
 
@@ -67,9 +67,9 @@ self.addEventListener('push',function(e){
   var msg=null; try{ msg=e.data?e.data.json():null; }catch(_){}
   var ready=msg?Promise.resolve(msg):boxGet('api').then(function(a){ return a&&a.url?fetch(a.url+'?a=last').then(function(r){ return r.json(); }):null; }).catch(function(){ return null; });
   e.waitUntil(ready.then(function(m){
-    m=m&&(m.t||m.b)?m:{t:'BIG JANA JYL',b:'Есть новое сообщение. Откройте приложение.',id:''};
+    m=m&&(m.t||m.b)?m:{t:'Предложения месяца · January',b:'Есть новое сообщение. Откройте приложение.',id:''};
     return boxPut('msg',m).then(function(){
-      return self.registration.showNotification(m.t||'BIG JANA JYL',{body:m.b||'',icon:'./icon-192-ny.png',badge:'./badge-96.png',tag:'bjj-'+(m.id||Date.now()),lang:'ru',data:m});
+      return self.registration.showNotification(m.t||'Предложения месяца · January',{body:m.b||'',icon:'./icon-192-ny.png',badge:'./badge-96.png',tag:'bjj-'+(m.id||Date.now()),lang:'ru',data:m});
     });
   }));
 });
